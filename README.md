@@ -54,6 +54,21 @@ flowchart LR
 
 `text` and `level` are required. Missing fields return `400`.
 
+AllmapsFE expects the parsed JSON to look like this:
+
+```json
+{
+  "roadmap": [
+    { "id": "1", "title": "Learn the basics", "color": "#4f46e5", "attributes": ["syntax"] }
+  ],
+  "references": {
+    "Learn the basics": ["https://example.com"]
+  }
+}
+```
+
+Gemini must return that object inside a fenced code block. `extractJson` reads the text between the first and last triple backticks. If `roadmap` is not an array, the UI logs an error and leaves the canvas empty.
+
 Example:
 
 ```bash
@@ -108,7 +123,7 @@ Start the server:
 npm start
 ```
 
-The API listens on [http://localhost:3000](http://localhost:3000).
+The API listens on [http://localhost:3000](http://localhost:3000) over HTTP. The HTTPS server path in `src/app.ts` is commented out.
 
 Point AllmapsFE at this server by editing `configs/appConfig.ts` in the UI repo:
 
@@ -125,7 +140,7 @@ generateEndpoint: '/proc/gen',
 docker compose up --build
 ```
 
-`docker-compose.yml` currently references `ghcr.io/bravesdevs/allmaps:latest`. To build from this repo instead:
+`docker-compose.yml` currently references `ghcr.io/bravesdevs/allmaps:latest`. The GitHub Action publishes `bravesdevs1/allmaps:latest` to Docker Hub and runs on a self-hosted runner. To build from this repo instead:
 
 ```bash
 docker build -t allmaps-be .
